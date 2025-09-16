@@ -1,0 +1,16 @@
+steps:
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      cd services/match-approval
+      echo "Deploying Cloud Function"
+      gcloud functions deploy match-approval \
+        --runtime python310 \
+        --trigger-topic predicted-match \
+        --env-vars-file ../../.env.yaml \
+        --entry-point match_approval \
+        --memory 512MB \
+        --timeout 540s \
+        --region us-central1

@@ -1,0 +1,7 @@
+*/__pycache__/*
+.vscode/
+*.pyc
+.DS_Store
+.idea/
+.venv/
+services/therapist-interface/vertical-theory-413015-3f21f1fadd7a.json

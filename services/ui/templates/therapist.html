@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Patient Interface{% endblock %}
+
+{% block body %}
+
+<form method="post" action="/therapist">
+    <label for="therapist_id">Select your name</label>
+    <select name="therapist_id" id="therapist_id">
+        Select your name
+        {% for therapist in therapists %}
+            <option value="{{ therapist.get('therapist_id') }}">{{ therapist.get('name') }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit"> Login </button>
+</form>
+
+{% endblock %}
+

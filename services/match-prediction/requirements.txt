@@ -1,0 +1,5 @@
+functions-framework==3.*
+google-cloud-pubsub
+google-cloud-bigquery
+pandas
+db-dtypes

@@ -1,0 +1,16 @@
+steps:
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      cd services/match-prediction
+      echo "Deploying Cloud Function"
+      gcloud functions deploy match-prediction \
+        --runtime python310 \
+        --trigger-topic therapist-available \
+        --env-vars-file ../../.env.yaml \
+        --entry-point match_prediction \
+        --memory 512MB \
+        --timeout 540s \
+        --region us-central1

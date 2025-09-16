@@ -1,0 +1,154 @@
+steps:
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-t"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/patient-service:0.0.1"
+      - "./services/patient-interface"
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-t"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/therapist-service:0.0.1"
+      - "./services/therapist-interface"
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-t"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/ui-service:0.0.1"
+      - "./services/ui"
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-t"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/api-gateway-service:0.0.1"
+      - "./services/gateway/krakend"
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/patient-service:0.0.1"
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/therapist-service:0.0.1"
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/ui-service:0.0.1"
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/api-gateway-service:0.0.1"
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: "gcloud"
+    args:
+      - "run"
+      - "deploy"
+      - "ui"
+      - "--image"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/ui-service:0.0.1"
+      - "--region"
+      - "us-central1"
+      - "--platform"
+      - "managed"
+      - "--port"
+      - "5005"
+      - "--cpu"
+      - "2"
+      - "--memory"
+      - "4G"
+      - "--allow-unauthenticated"
+    id: "ui-service-deploy"
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: "gcloud"
+    args:
+      - "run"
+      - "deploy"
+      - "patient-interface"
+      - "--image"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/patient-service:0.0.1"
+      - "--region"
+      - "us-central1"
+      - "--platform"
+      - "managed"
+      - "--port"
+      - "5002"
+      - "--cpu"
+      - "2"
+      - "--memory"
+      - "4G"
+      - "--allow-unauthenticated"
+    id: "patient-interface-service-deploy"
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: "gcloud"
+    args:
+      - "run"
+      - "deploy"
+      - "therapist-interface"
+      - "--image"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/therapist-service:0.0.1"
+      - "--region"
+      - "us-central1"
+      - "--platform"
+      - "managed"
+      - "--port"
+      - "5001"
+      - "--cpu"
+      - "2"
+      - "--memory"
+      - "4G"
+      - "--allow-unauthenticated"
+    id: "therapist-interface-service-deploy"
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        cd services/match-approval
+        echo "Deploying Cloud Function"
+        gcloud functions deploy match-approval \
+          --runtime python310 \
+          --trigger-topic predicted-match \
+          --env-vars-file ../../.env.yaml \
+          --entry-point match_approval \
+          --memory 512MB \
+          --timeout 540s \
+          --region us-central1
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        cd services/match-prediction
+        echo "Deploying Cloud Function"
+        gcloud functions deploy match-prediction \
+          --runtime python310 \
+          --trigger-topic therapist-available \
+          --env-vars-file ../../.env.yaml \
+          --entry-point match_prediction \
+          --memory 512MB \
+          --timeout 540s \
+          --region us-central1
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: "gcloud"
+    args:
+      - "run"
+      - "deploy"
+      - "gateway"
+      - "--image"
+      - "${_LOCATION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/api-gateway-service:0.0.1"
+      - "--region"
+      - "us-central1"
+      - "--platform"
+      - "managed"
+      - "--port"
+      - "8081"
+      - "--cpu"
+      - "2"
+      - "--memory"
+      - "4G"
+      - "--allow-unauthenticated"
+      - "--set-env-vars"
+      - "KRAKEND_GIN_MODE=debug"
+    id: "gateway-service-deploy"
+

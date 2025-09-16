@@ -1,0 +1,47 @@
+version: '3.9'
+services:
+  api_gateway:
+    image: devopsfaith/krakend:2.6.0
+    container_name: api_gateway
+    volumes:
+      - ../services/gateway/krakend:/etc/krakend/
+    depends_on:
+      - patient_interface
+      - therapist_interface
+    ports:
+      - "8080:8081"
+    networks:
+      - my_network
+    environment:
+      KRAKEND_GIN_MODE: debug
+
+  patient_interface:
+    build:
+      context: ../services/patient-interface
+    container_name: patient_interface_ct
+    ports:
+      - "5002:5002"
+    networks:
+      - my_network
+
+  therapist_interface:
+    build:
+      context: ../services/therapist-interface
+    container_name: therapist_interface_ct
+    ports:
+      - "5001:5001"
+    networks:
+      - my_network
+
+  ui:
+    build:
+      context: ../services/ui
+    container_name: ui_ct
+    ports:
+      - "5005:5005"
+    networks:
+      - my_network
+
+networks:
+  my_network:
+    driver: bridge

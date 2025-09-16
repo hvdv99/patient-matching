@@ -1,0 +1,9 @@
+flask
+google-cloud-pubsub
+google-cloud-bigquery
+pandas
+db-dtypes
+sqlalchemy
+sqlalchemy-utils
+sqlalchemy-bigquery
+google-cloud-bigquery-storage

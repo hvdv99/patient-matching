@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block body %}
+
+    <div class="content">
+        <div class="content">
+            <h1>Welcome {{ record.get('name') }}!</h1>
+        </div>
+
+        <div class="content">
+            {% if get_matches %}
+                <p> Select if you want to accept the match </p>
+                <form
+                        method="post"
+                        action="{{ url_for('homepage', user_type='patient' if 'marital_status' in record else 'therapist', id=record.get('patient_id') if 'marital_status' in record else record.get('therapist_id')) }}"
+                >
+                    <input type="hidden" name="record" value="{{ record }}">
+                    <label for="match_id">Select match</label>
+                    <select name="match_id" id="match_id">
+                        {% for m in get_matches %}
+                            <option value="{{ m.get('match_id') }}">
+                                Therapist: {{ m.get('therapist_id') }} Patient: {{ m.get('patient_id') }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit">Accept Match</button>
+                </form>
+            {% else %}
+                <p> You have no matches, bye!</p>
+            {% endif %}
+        </div>
+
+
+
+        {% if 'marital_status' not in record.keys() %}
+            <div class="content">
+                <form method="post" action="{{ url_for('set_availability') }} ">
+                    <input type="hidden" name="therapist_id" value="{{ record.get('therapist_id') }}">
+                    {% if record.get('availability') %}
+                        <p>Currently you are available</p>
+                        <input type="hidden" name="availability" value="False">
+                        <button type="submit">Change to unavailable</button>
+                    {% else %}
+                        <p>Currently you are unavailable</p>
+                        <input type="hidden" name="availability" value="True">
+                        <button type="submit">Change to available</button>
+                    {% endif %}
+                </form>
+            </div>
+        {% endif %}
+    </div>
+
+
+
+{% endblock %}

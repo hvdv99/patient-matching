@@ -1,0 +1,170 @@
+{
+  "$schema": "http://www.krakend.io/schema/v3.json",
+  "version": 3,
+  "output_encoding": "json",
+  "name": "MentalHealthService",
+  "port": 8081,
+  "endpoints": [
+    {
+      "endpoint": "/therapist/handle-match",
+      "method": "POST",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/handle-match",
+          "encoding": "json",
+          "method": "POST",
+          "host": [
+            "https://therapist-interface-6p6grkz3nq-uc.a.run.app"
+          ],
+          "disable_host_sanitize": false
+        }
+      ]
+    },
+    {
+      "endpoint": "/set-availability",
+      "method": "POST",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/set-availability",
+          "encoding": "json",
+          "method": "POST",
+          "host": [
+            "https://therapist-interface-6p6grkz3nq-uc.a.run.app"
+          ],
+          "disable_host_sanitize": false
+        }
+      ],
+      "input_query_strings": []
+    },
+    {
+      "endpoint": "/patient/list",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "list",
+          "encoding": "json",
+          "method": "GET",
+          "host": [
+            "https://patient-interface-6p6grkz3nq-uc.a.run.app"
+          ],
+          "disable_host_sanitize": false,
+          "is_collection": true,
+          "mapping": {
+            "collection": "patients"
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/therapist/list",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "list",
+          "encoding": "json",
+          "method": "GET",
+          "host": [
+            "https://therapist-interface-6p6grkz3nq-uc.a.run.app"
+          ],
+          "disable_host_sanitize": false,
+          "is_collection": true,
+          "mapping": {
+            "collection": "therapists"
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/patient/{id}",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/{id}",
+          "encoding": "json",
+          "method": "GET",
+          "host": [
+            "https://patient-interface-6p6grkz3nq-uc.a.run.app"
+          ],
+          "disable_host_sanitize": false
+        }
+      ]
+    },
+    {
+      "endpoint": "/therapist/{id}",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/{id}",
+          "encoding": "json",
+          "method": "GET",
+          "host": [
+            "https://therapist-interface-6p6grkz3nq-uc.a.run.app"
+          ],
+          "disable_host_sanitize": false
+        }
+      ]
+    },
+    {
+      "endpoint": "/patient/handle-match",
+      "method": "POST",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/handle-match",
+          "encoding": "json",
+          "method": "POST",
+          "host": [
+            "https://patient-interface-6p6grkz3nq-uc.a.run.app"
+          ],
+          "disable_host_sanitize": false
+        }
+      ]
+    },
+    {
+      "endpoint": "/patient/match/{id}",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/match/{id}",
+          "encoding": "json",
+          "method": "GET",
+          "host": [
+            "https://patient-interface-6p6grkz3nq-uc.a.run.app"
+          ],
+          "disable_host_sanitize": false,
+          "is_collection": true,
+          "mapping": {
+            "collection": "patient_matches"
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/therapist/match/{id}",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/match/{id}",
+          "encoding": "json",
+          "method": "GET",
+          "host": [
+            "https://therapist-interface-6p6grkz3nq-uc.a.run.app"
+          ],
+          "disable_host_sanitize": false,
+          "is_collection": true,
+          "mapping": {
+            "collection": "therapist_matches"
+          }
+        }
+      ]
+    }
+  ]
+}
